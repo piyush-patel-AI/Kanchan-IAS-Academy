@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FAF8F5;
+  --surface: #FFFFFF;
+  --royal: #1755bf;
+  --royal-hover: #12439a;
+  --terracotta: #f59660;
+  --gold: #D4AF37;
+  --ink: #1C1917;
+  --ink-muted: #57534E;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-royal: var(--royal);
+  --color-terracotta: var(--terracotta);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --ease-apple: var(--ease-apple);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* Clean backdrop-filter fallback for @samasante/liquid-glass floating overlays only. */
+.liquid-glass-fallback {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass-fallback {
+    background: rgba(250, 248, 245, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
