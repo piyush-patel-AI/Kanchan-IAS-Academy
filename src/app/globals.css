@@ -6,9 +6,10 @@
   --royal: #1755bf;
   --royal-hover: #12439a;
   --terracotta: #f59660;
+  --terracotta-deep: #E8844A;
   --gold: #D4AF37;
-  --ink: #1C1917;
-  --ink-muted: #57534E;
+  --ink: #1E293B;
+  --ink-muted: #475569;
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -20,16 +21,48 @@
   --color-gold: var(--gold);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --font-heading: var(--font-plus-jakarta), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
   --ease-apple: var(--ease-apple);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 112px;
 }
 
 body {
   background: var(--canvas);
   color: var(--ink);
+  font-family: var(--font-inter), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-plus-jakarta), sans-serif;
+}
+
+::selection {
+  background: rgba(23, 85, 191, 0.16);
+  color: var(--royal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 3px;
+}
+
+.ambient-card-shadow {
+  box-shadow: 0 12px 40px -12px rgba(17, 24, 39, 0.10);
+}
+
+.gold-hairline {
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.apple-transition {
+  transition-timing-function: var(--ease-apple);
+  transition-duration: 450ms;
 }
 
 /* Clean backdrop-filter fallback for @samasante/liquid-glass floating overlays only. */
@@ -41,12 +74,22 @@ body {
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass-fallback {
-    background: rgba(250, 248, 245, 0.96);
+    background: rgba(250, 248, 245, 0.96) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .story-desktop {
+    display: none !important;
+  }
+  .story-stacked {
+    display: block !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
