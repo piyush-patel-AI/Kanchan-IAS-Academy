@@ -3,7 +3,6 @@ import Navbar from "@/components/Navbar";
 import Hero3D from "@/components/Hero3D";
 import ScrollStory from "@/components/ScrollStory";
 import CourseTabs from "@/components/CourseTabs";
-import Reviews from "@/components/Reviews";
 import FounderCard from "@/components/FounderCard";
 import FaqAccordion from "@/components/FaqAccordion";
 import WhatsappCta from "@/components/WhatsappCta";
@@ -18,7 +17,6 @@ export default function HomePage() {
         <Hero3D />
         <ScrollStory />
         <CourseTabs />
-        <Reviews />
         <FounderCard />
         <FaqAccordion />
         <WhatsappCta />

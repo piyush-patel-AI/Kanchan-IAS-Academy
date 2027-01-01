@@ -15,7 +15,7 @@ export default function WhatsappDock() {
           specular: 0.3,
           strength: 0.16,
         }}
-        style={{ background: "rgba(255, 255, 255, 0.82)", borderRadius: 999 }}
+        style={{ background: "rgba(250, 246, 240, 0.85)", borderRadius: 999 }}
         className="liquid-glass-fallback"
       >
         <a
@@ -24,13 +24,13 @@ export default function WhatsappDock() {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with Kanchan IAS Academy on WhatsApp"
-          className="inline-flex items-center gap-2.5 rounded-full border border-black/[0.06] px-4 py-3 text-xs font-bold text-ink shadow-[0_12px_40px_-12px_rgba(17,24,39,0.16)] transition-transform apple-transition hover:-translate-y-0.5 sm:px-5 sm:text-sm"
+          aria-label={`Chat with Kanchan IAS Academy on WhatsApp at ${CONTACT.phoneDisplay}`}
+          className="inline-flex items-center gap-2.5 rounded-full px-3 py-2.5 text-sm font-semibold text-ink transition-transform apple-transition hover:-translate-y-0.5 sm:px-5"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-royal text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-royal text-white">
             <MessageCircle className="h-4 w-4" aria-hidden />
           </span>
-          <span className="hidden sm:inline">WhatsApp Us</span>
+          <span className="hidden sm:inline">{CONTACT.phoneDisplay}</span>
         </a>
       </Glass>
     </div>

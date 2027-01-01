@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import Reveal from "@/components/Reveal";
 
 const FAQS = [
   {
@@ -13,12 +12,12 @@ const FAQS = [
   {
     question: "Which classes and competitive exams do you cover?",
     answer:
-      "We teach Classes 6th–10th (CBSE & ICSE), Classes 11th & 12th Humanities, and competitive preparation for UPSC, GPSC, State PCS, IBPS/SBI Banking, SSC CGL/CHSL, CTET/TET, KVS, NVS, CUET & CLAT.",
+      "We teach Classes 6 to 10 (CBSE and ICSE), Classes 11 and 12 Humanities, and competitive preparation for UPSC, GPSC, State PCS, IBPS/SBI Banking, SSC CGL/CHSL, CTET/TET, KVS, NVS, CUET and CLAT.",
   },
   {
     question: "How can I enquire about batch timings and admissions?",
     answer:
-      "Use the instant WhatsApp enquiry form below, or call/WhatsApp us directly at +91 93587 92904. We will share current batch timings, fee details, and the right starting point for your class or target exam.",
+      "Use the instant WhatsApp enquiry form below, or call or WhatsApp us directly at +91 93587 92904. We will share current batch timings, fee details, and the right starting point for your class or target exam.",
   },
   {
     question: "What makes your classroom teaching approach different?",
@@ -31,58 +30,51 @@ export default function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-24 lg:py-32">
+    <section id="faq" className="py-24 md:py-32">
       <div className="mx-auto max-w-4xl px-6 lg:px-8">
-        <Reveal>
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-royal">
-              Frequently Asked
-            </p>
-            <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-ink sm:text-5xl">
-              Clear answers, before you visit.
-            </h2>
-          </div>
-        </Reveal>
+        <div className="text-center">
+          <h2 className="text-4xl md:text-6xl font-normal tracking-[-0.02em] leading-[1.08] text-[#141413]">
+            Get clear answers before you visit
+          </h2>
+        </div>
 
-        <div className="mt-12 space-y-3">
+        <div className="mt-14 space-y-8">
           {FAQS.map((item, index) => {
             const isOpen = openIndex === index;
             return (
-              <Reveal key={item.question} delay={index * 0.05}>
-                <div className="rounded-2xl border border-black/[0.06] bg-white ambient-card-shadow">
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-answer-${index}`}
-                      onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[15px] font-bold text-ink sm:px-7 sm:text-base"
-                    >
-                      {item.question}
-                      <Plus
-                        className={`h-5 w-5 shrink-0 text-royal transition-transform apple-transition ${
-                          isOpen ? "rotate-45" : "rotate-0"
-                        }`}
-                        aria-hidden
-                      />
-                    </button>
-                  </h3>
-                  <div
-                    id={`faq-answer-${index}`}
-                    className={`grid transition-[grid-template-rows,opacity] apple-transition ${
-                      isOpen
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "grid-rows-[0fr] opacity-0"
-                    }`}
+              <div key={item.question}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 text-left text-lg font-semibold tracking-tight text-[#141413] sm:text-xl"
                   >
-                    <div className="overflow-hidden">
-                      <p className="px-6 pb-6 text-sm leading-relaxed text-ink-muted sm:px-7 sm:text-[15px]">
-                        {item.answer}
-                      </p>
-                    </div>
+                    {item.question}
+                    <Plus
+                      className={`h-5 w-5 shrink-0 text-royal transition-transform apple-transition ${
+                        isOpen ? "rotate-45" : "rotate-0"
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
+                </h3>
+                <div
+                  id={`faq-answer-${index}`}
+                  className={`grid transition-[grid-template-rows,opacity] apple-transition ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="max-w-[65ch] pt-3 text-base leading-relaxed text-[#2E2E2C]">
+                      {item.answer}
+                    </p>
                   </div>
                 </div>
-              </Reveal>
+              </div>
             );
           })}
         </div>

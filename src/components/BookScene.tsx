@@ -9,12 +9,13 @@ import {
   useGLTF,
 } from "@react-three/drei";
 import * as THREE from "three";
+import Image from "next/image";
 import {
+  BOOK_UPRIGHT_ROTATION,
   createBookRig,
   type BookRig,
   type PointerTilt,
 } from "@/lib/bookRig";
-import Image from "next/image";
 import { CONTACT } from "@/lib/site";
 
 const MODEL_PATH = "/models/BOOK.glb";
@@ -41,11 +42,11 @@ function detectWebGL(): boolean {
 
 function ProceduralStudio() {
   return (
-    <Environment resolution={256} frames={1}>
-      <color attach="background" args={["#1d2434"]} />
+    <Environment resolution={256} frames={1} environmentIntensity={1.4}>
+      <color attach="background" args={["#ffffff"]} />
       <Lightformer
         form="rect"
-        intensity={3}
+        intensity={4.5}
         color="#fff6e8"
         position={[0, 3, 4]}
         scale={[8, 3, 1]}
@@ -53,7 +54,7 @@ function ProceduralStudio() {
       />
       <Lightformer
         form="rect"
-        intensity={2.2}
+        intensity={3.2}
         color="#D4AF37"
         position={[-4, 1, 2]}
         scale={[3, 6, 1]}
@@ -61,7 +62,7 @@ function ProceduralStudio() {
       />
       <Lightformer
         form="ring"
-        intensity={1.4}
+        intensity={2}
         color="#dbe8ff"
         position={[4, -1, 3]}
         scale={4}
@@ -85,6 +86,7 @@ function BookModel({
   const viewport = useThree((state) => state.viewport);
 
   // Clone the graph once; geometries & materials stay shared with the GLTF cache.
+  // 2x the original 2.75 framing so the upright hardcover dominates the hero.
   const { clone, baseScale, center } = useMemo(() => {
     const instance = scene.clone(true);
     const box = new THREE.Box3().setFromObject(instance);
@@ -93,15 +95,15 @@ function BookModel({
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     return {
       clone: instance,
-      baseScale: 2.75 / maxDim,
+      baseScale: (2.75 * 2) / maxDim,
       center: boundsCenter,
     };
   }, [scene]);
 
-  // Responsive framing: keep the full book in frame on narrow viewports.
+  // Responsive framing: keep the upright cover fully in frame on narrow viewports.
   const viewportFactor = useMemo(() => {
-    const widthFactor = Math.min(1, viewport.width / 4.4);
-    return (compact ? 0.92 : 1) * widthFactor;
+    const widthFactor = Math.min(1, viewport.width / 4.8);
+    return (compact ? 0.94 : 1) * widthFactor;
   }, [viewport.width, compact]);
 
   const targetPos = useMemo(() => new THREE.Vector3(), []);
@@ -123,9 +125,9 @@ function BookModel({
       rig.z,
     );
     targetRot.set(
-      rig.rotX - tiltY * 0.1 * idle,
-      rig.rotY + Math.sin(t * 0.45) * 0.05 * idle + tiltX * 0.2 * idle,
-      rig.rotZ + Math.cos(t * 0.55) * 0.015 * idle,
+      rig.rotX - tiltY * 0.08 * idle,
+      rig.rotY + Math.sin(t * 0.45) * 0.035 * idle + tiltX * 0.14 * idle,
+      rig.rotZ + Math.cos(t * 0.55) * 0.012 * idle,
     );
 
     const damp = 1 - Math.exp(-7.5 * Math.min(delta, 0.05));
@@ -140,7 +142,9 @@ function BookModel({
 
   return (
     <group ref={groupRef}>
-      <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
+      <group rotation={[...BOOK_UPRIGHT_ROTATION]}>
+        <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
+      </group>
     </group>
   );
 }
@@ -148,7 +152,7 @@ function BookModel({
 function ModelFallback() {
   return (
     <div className="flex h-full w-full items-center justify-center" aria-hidden>
-      <div className="h-28 w-20 animate-pulse rounded-xl border border-gold/40 bg-white/70 shadow-[0_12px_40px_-12px_rgba(17,24,39,0.10)]" />
+      <div className="h-40 w-28 rounded-xl bg-panel" />
     </div>
   );
 }
@@ -156,23 +160,19 @@ function ModelFallback() {
 export function FallbackBookVisual({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-2xl border border-gold/40 bg-white p-8 ${className}`}
+      className={`flex flex-col items-center justify-center rounded-[24px] bg-panel p-8 ${className}`}
       role="img"
       aria-label="Kanchan IAS Academy emblem book"
     >
-      <div className="relative flex h-48 w-36 items-center justify-center rounded-xl border border-gold/60 bg-gradient-to-br from-[#0f2d66] to-[#1755bf] shadow-[0_20px_50px_-18px_rgba(23,85,191,0.45)]">
-        <Image
-          src={CONTACT.logo}
-          alt="Kanchan IAS Academy"
-          width={84}
-          height={84}
-          className="object-contain"
-          unoptimized
-        />
-      </div>
-      <p className="mt-5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-royal">
-        Perseverance in Action
-      </p>
+      <Image
+        src={CONTACT.logo}
+        alt="Kanchan IAS Academy"
+        width={96}
+        height={96}
+        className="object-contain"
+        unoptimized
+      />
+      <p className="mt-5 text-sm font-medium text-body">Perseverance in Action</p>
     </div>
   );
 }
@@ -221,7 +221,7 @@ export default function BookScene({
       <Canvas
         dpr={[1, 1.75]}
         frameloop={visible ? "always" : "never"}
-        camera={{ position: [0, 0.15, mode === "story" ? 5.6 : 5.1], fov: 34 }}
+        camera={{ position: [0, 0.1, mode === "story" ? 11.4 : 10.6], fov: 34 }}
         gl={{
           antialias: true,
           alpha: true,
@@ -232,15 +232,15 @@ export default function BookScene({
           gl.toneMappingExposure = 1.08;
         }}
       >
-        <ambientLight intensity={0.45} />
+        <ambientLight intensity={0.5} />
         <directionalLight
           position={[4, 5, 5]}
-          intensity={2.1}
+          intensity={2.2}
           color="#fff4e3"
         />
         <directionalLight
           position={[-4, 1, -3]}
-          intensity={0.9}
+          intensity={0.95}
           color="#D4AF37"
         />
         <Suspense fallback={<ProceduralStudio />}>
@@ -254,10 +254,10 @@ export default function BookScene({
           />
         </Suspense>
         <ContactShadows
-          position={[0, -1.65, 0]}
-          opacity={0.28}
-          scale={7}
-          blur={2.6}
+          position={[0, -3.05, 0]}
+          opacity={0.24}
+          scale={9}
+          blur={2.8}
           far={3}
           color="#7c6a55"
         />

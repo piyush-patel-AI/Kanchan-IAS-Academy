@@ -9,9 +9,9 @@ export const CONTACT = {
 } as const;
 
 export const COURSE_OPTIONS = [
-  "School Education (Classes 6th–10th)",
-  "Senior Secondary Humanities (Classes 11th & 12th)",
-  "Foundation & Entrance (CUET / CLAT)",
+  "School Education (Classes 6 to 10)",
+  "Senior Secondary Humanities (Classes 11 and 12)",
+  "Foundation and Entrance (CUET / CLAT)",
   "Civil Services (UPSC / GPSC / State PCS)",
   "Banking Examinations (IBPS / SBI)",
   "SSC Examinations (CGL / CHSL)",
@@ -21,7 +21,6 @@ export const COURSE_OPTIONS = [
 export const NAV_LINKS = [
   { label: "About", href: "#about" },
   { label: "Courses", href: "#courses" },
-  { label: "Reviews", href: "#reviews" },
   { label: "Founder", href: "#founder" },
   { label: "FAQ", href: "#faq" },
 ] as const;

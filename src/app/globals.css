@@ -1,50 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #FAF8F5;
-  --surface: #FFFFFF;
+  --canvas: #F4EDE4;
+  --panel: #FAF6F0;
   --royal: #1755bf;
-  --royal-hover: #12439a;
   --terracotta: #f59660;
-  --terracotta-deep: #E8844A;
-  --gold: #D4AF37;
-  --ink: #1E293B;
-  --ink-muted: #475569;
+  --terracotta-deep: #E07A44;
+  --ink: #141413;
+  --body: #2E2E2C;
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
-  --color-surface: var(--surface);
+  --color-panel: var(--panel);
   --color-royal: var(--royal);
   --color-terracotta: var(--terracotta);
-  --color-gold: var(--gold);
+  --color-terracotta-deep: var(--terracotta-deep);
   --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --font-heading: var(--font-plus-jakarta), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
+  --color-body: var(--body);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), sans-serif;
   --ease-apple: var(--ease-apple);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 112px;
+  scroll-padding-top: 104px;
 }
 
 body {
   background: var(--canvas);
-  color: var(--ink);
-  font-family: var(--font-inter), sans-serif;
+  color: var(--body);
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-plus-jakarta), sans-serif;
+h1, h2 {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+h3, h4 {
+  color: var(--ink);
 }
 
 ::selection {
   background: rgba(23, 85, 191, 0.16);
-  color: var(--royal);
+  color: var(--ink);
 }
 
 :focus-visible {
@@ -52,29 +56,21 @@ h1, h2, h3, h4 {
   outline-offset: 3px;
 }
 
-.ambient-card-shadow {
-  box-shadow: 0 12px 40px -12px rgba(17, 24, 39, 0.10);
-}
-
-.gold-hairline {
-  border-color: rgba(212, 175, 55, 0.55);
-}
-
 .apple-transition {
   transition-timing-function: var(--ease-apple);
-  transition-duration: 450ms;
+  transition-duration: 240ms;
 }
 
 /* Clean backdrop-filter fallback for @samasante/liquid-glass floating overlays only. */
 .liquid-glass-fallback {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(250, 246, 240, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass-fallback {
-    background: rgba(250, 248, 245, 0.96) !important;
+    background: rgba(244, 237, 228, 0.98) !important;
   }
 }
 

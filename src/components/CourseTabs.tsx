@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, BookOpenCheck, Landmark, Layers3 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEnquiry } from "@/components/EnquiryContext";
-import Reveal from "@/components/Reveal";
 
 type TabKey = "school" | "competitive";
 
@@ -17,37 +16,37 @@ interface CourseCard {
 
 const TABS: Record<TabKey, { label: string; caption: string; cards: CourseCard[] }> = {
   school: {
-    label: "School & Foundation (Classes 6th–12th)",
+    label: "School and Foundation (Classes 6 to 12)",
     caption: "Concept clarity, steady study habits, and confident board results.",
     cards: [
       {
         title: "School Education",
-        subtitle: "Classes 6th–10th",
+        subtitle: "Classes 6 to 10",
         description:
-          "CBSE & ICSE concept-based academic focus with digital board explanations, weekly practice, and individual attention.",
-        tags: ["CBSE", "ICSE", "Classes 6th–10th"],
-        course: "School Education (Classes 6th–10th)",
+          "CBSE and ICSE concept-based academic focus with digital board explanations, weekly practice, and individual attention.",
+        tags: ["CBSE", "ICSE", "Classes 6 to 10"],
+        course: "School Education (Classes 6 to 10)",
       },
       {
         title: "Senior Secondary Humanities",
-        subtitle: "Classes 11th & 12th",
+        subtitle: "Classes 11 and 12",
         description:
           "Dedicated humanities coaching and board exam preparation with structured answer-writing and syllabus completion.",
-        tags: ["Class 11th", "Class 12th", "Humanities"],
-        course: "Senior Secondary Humanities (Classes 11th & 12th)",
+        tags: ["Classes 11 and 12", "Humanities"],
+        course: "Senior Secondary Humanities (Classes 11 and 12)",
       },
       {
-        title: "Foundation & Entrance",
+        title: "Foundation and Entrance",
         subtitle: "Early preparation",
         description:
           "Early foundation building alongside focused CUET and CLAT preparation for students aiming at competitive pathways.",
         tags: ["CUET", "CLAT", "Foundation"],
-        course: "Foundation & Entrance (CUET / CLAT)",
+        course: "Foundation and Entrance (CUET / CLAT)",
       },
     ],
   },
   competitive: {
-    label: "Government & Competitive Exams",
+    label: "Government and Competitive Exams",
     caption: "Disciplined classroom mentorship for 13 exam categories.",
     cards: [
       {
@@ -92,27 +91,22 @@ export default function CourseTabs() {
   const tab = TABS[active];
 
   return (
-    <section id="courses" className="py-24 lg:py-32">
+    <section id="courses" className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <Reveal>
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-royal">
-              Course Pathways
-            </p>
-            <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-ink sm:text-5xl">
-              Choose your path. Build your discipline.
-            </h2>
-            <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-ink-muted">
-              Every batch is taught offline in Gandhidham with a clear syllabus
-              plan, regular assessment, and personal guidance.
-            </p>
-          </div>
-        </Reveal>
+        <div className="max-w-2xl">
+          <h2 className="text-4xl md:text-6xl font-normal tracking-[-0.02em] leading-[1.08] text-[#141413]">
+            Build a strong foundation for Classes 6 to 12 and beyond
+          </h2>
+          <p className="mt-5 max-w-[60ch] text-base md:text-lg leading-relaxed text-[#2E2E2C]">
+            Every batch is taught offline in Gandhidham with a clear syllabus
+            plan, regular assessment, and personal guidance.
+          </p>
+        </div>
 
         <div
           role="tablist"
           aria-label="Course categories"
-          className="mt-12 flex flex-wrap gap-2.5 rounded-2xl border border-black/[0.06] bg-white p-2 ambient-card-shadow"
+          className="mt-12 flex flex-wrap gap-3"
         >
           {(Object.keys(TABS) as TabKey[]).map((key) => {
             const isActive = active === key;
@@ -125,10 +119,10 @@ export default function CourseTabs() {
                 aria-selected={isActive}
                 aria-controls="course-panel"
                 onClick={() => setActive(key)}
-                className={`flex-1 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all apple-transition sm:text-base ${
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors apple-transition sm:text-base ${
                   isActive
-                    ? "bg-royal text-white shadow-[0_10px_24px_-12px_rgba(23,85,191,0.7)]"
-                    : "text-ink-muted hover:bg-canvas hover:text-royal"
+                    ? "border border-royal bg-royal text-white"
+                    : "text-[#2E2E2C] hover:text-royal"
                 }`}
               >
                 {TABS[key].label}
@@ -143,53 +137,40 @@ export default function CourseTabs() {
           aria-labelledby={`tab-${active}`}
           className="mt-8"
         >
-          <p className="mb-6 text-sm font-medium text-ink-muted">{tab.caption}</p>
+          <p className="mb-6 text-base text-[#2E2E2C]">{tab.caption}</p>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {tab.cards.map((card, index) => {
-              const Icon = index % 3 === 0 ? BookOpenCheck : index % 3 === 1 ? Layers3 : Landmark;
-              return (
-                <article
-                  key={card.title}
-                  className="group flex flex-col rounded-2xl border border-black/[0.06] bg-white p-7 ambient-card-shadow transition-transform apple-transition hover:-translate-y-1"
+            {tab.cards.map((card) => (
+              <article
+                key={card.title}
+                className="group flex flex-col rounded-[24px] bg-panel p-7"
+              >
+                <div className="flex items-center gap-2 text-sm font-medium text-[#2E2E2C]">
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta-deep"
+                    aria-hidden
+                  />
+                  {card.subtitle}
+                </div>
+
+                <h3 className="mt-5 text-xl md:text-2xl font-semibold tracking-tight text-[#141413]">
+                  {card.title}
+                </h3>
+                <p className="mt-3 flex-1 text-base leading-relaxed text-[#2E2E2C]">
+                  {card.description}
+                </p>
+
+                <p className="mt-5 text-sm text-[#2E2E2C]">{card.tags.join(" · ")}</p>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToEnquiry(card.course)}
+                  className="mt-7 inline-flex items-center gap-2 self-start text-sm font-semibold text-royal transition-all apple-transition group-hover:gap-3"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gold/40 bg-canvas text-royal">
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
-                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-terracotta-deep">
-                      {card.subtitle}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-6 text-xl font-bold tracking-[-0.02em] text-ink">
-                    {card.title}
-                  </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-muted">
-                    {card.description}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {card.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-black/[0.06] bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink-muted"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollToEnquiry(card.course)}
-                    className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-royal transition-all apple-transition group-hover:gap-3"
-                  >
-                    Enquire for Batch
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </button>
-                </article>
-              );
-            })}
+                  Enquire for Batch
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              </article>
+            ))}
           </div>
         </div>
       </div>

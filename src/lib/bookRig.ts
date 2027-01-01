@@ -2,6 +2,13 @@
 
 import { useRef, type MutableRefObject } from "react";
 
+/**
+ * Upright pose for /models/BOOK.glb. The GLB stores the book lying flat with
+ * its front cover facing +Y and the cover's top pointing toward -Z; +90° about
+ * X stands the cover upright facing the viewer with the lettering readable.
+ */
+export const BOOK_UPRIGHT_ROTATION = [Math.PI / 2, 0, 0] as const;
+
 /** Mutable, render-free transform state shared between GSAP and the R3F render loop. */
 export interface BookRig {
   x: number;
