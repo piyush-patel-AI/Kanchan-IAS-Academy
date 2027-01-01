@@ -96,11 +96,22 @@ h3, h4 {
   }
 }
 
-/* #about target: lands near the end of Stage 1's word reveal (scroll progress
+/* #about target: lands near the end of Stage 1's reveal (scroll progress
    ~0.57 of the 260svh timeline) plus the 104px scroll-padding, so the full
    stage is readable at once. */
 .story-anchor {
   top: calc(148svh + 104px);
+}
+
+/* Invisible markers for the SplitText stage reveals. Each marker is placed so
+   a "top 72%" trigger fires exactly as its stage enters the scrubbed timeline
+   (progress 0.32 / 0.64 of the 260vh scroll range):
+   markerTop = p * sectionHeight + (0.72 - p) * viewportHeight. */
+.story-trigger-1 {
+  top: calc(32% + 40vh);
+}
+.story-trigger-2 {
+  top: calc(64% + 8vh);
 }
 
 /* Short desktop viewports: tighten the hero's top air so the book resting in
@@ -158,14 +169,16 @@ h3, h4 {
     visibility: visible !important;
     transform: none !important;
   }
-  .story-heading,
-  .story-heading-mask {
-    clip-path: none !important;
+  .story-heading {
     transform: none !important;
   }
-  .story-word-1,
-  .story-word-2 {
+  .story-line {
+    transform: none !important;
+  }
+  .story-body-1,
+  .story-body-2 {
     opacity: 1 !important;
+    transform: none !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

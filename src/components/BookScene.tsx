@@ -12,6 +12,27 @@ import {
 } from "@/lib/bookRig";
 
 const MODEL_PATH = "/models/BOOK.glb";
+const SHADOW_OPACITY = 0.22;
+
+const SHADOW_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SHADOW_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  uniform float uOpacity;
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float d = length(p);
+    float falloff = smoothstep(1.0, 0.0, d);
+    falloff = falloff * falloff * (3.0 - 2.0 * falloff);
+    gl_FragColor = vec4(0.17, 0.13, 0.095, falloff * uOpacity);
+  }
+`;
 
 /**
  * Camera framing for the single fixed full-viewport canvas.
@@ -85,13 +106,14 @@ function BookModel({
   pointerRef?: React.MutableRefObject<PointerTilt>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const shadowRef = useRef<THREE.Mesh>(null);
+  const shadowMaterialRef = useRef<THREE.ShaderMaterial>(null);
   const { scene } = useGLTF(MODEL_PATH, true);
   const viewport = useThree((state) => state.viewport);
-  const viewportWidthPx = useThree((state) => state.size.width);
 
   // Clone the graph once and clone its four materials so scroll-driven opacity
   // never mutates the cached GLTF source. Textures stay shared.
-  const { clone, baseScale, baseWidth, center, materials } = useMemo(() => {
+  const { clone, baseScale, baseWidth, uprightHeight, center, materials } = useMemo(() => {
     const instance = scene.clone(true);
     const clonedMaterials: THREE.Material[] = [];
 
@@ -121,6 +143,8 @@ function BookModel({
       // Upright cover width in world units at scale 1 (x is unchanged by the
       // upright X-rotation).
       baseWidth: boundsSize.x * nextBaseScale,
+      // Original Z becomes upright height after the +90° X rotation.
+      uprightHeight: boundsSize.z,
       center: boundsCenter,
       materials: clonedMaterials,
     };
@@ -136,14 +160,19 @@ function BookModel({
     };
   }, [materials]);
 
-  // Keep the widest scroll pose inside its half of the viewport on every
-  // aspect ratio (full upper area on mobile, half-column on desktop/tablet).
+  // Keep the widest scroll pose inside its half of the editorial stage on
+  // every aspect ratio. With the book docked at ±0.17 viewport width, a
+  // desktop cap of 0.30 keeps its inner edge clear of the centered copy even
+  // on portrait tablets; landscape monitors are bounded by the model itself.
   const viewportFactor = useMemo(() => {
     const widest = baseWidth * MAX_SCROLL_SCALE;
     if (widest <= 0) return 1;
-    const allowedFraction = viewportWidthPx < 768 ? 0.68 : 0.44;
+    const desktopLayout =
+      typeof window === "undefined" ||
+      window.matchMedia("(min-width: 768px)").matches;
+    const allowedFraction = desktopLayout ? 0.3 : 0.68;
     return Math.min(1, (viewport.width * allowedFraction) / widest);
-  }, [baseWidth, viewport.width, viewportWidthPx]);
+  }, [baseWidth, viewport.width]);
 
   useFrame((state, delta) => {
     const group = groupRef.current;
@@ -190,14 +219,51 @@ function BookModel({
         cloned[i].opacity = rig.opacity;
       }
     }
+
+    // Keep a soft diffused contact shadow pressed beneath the book as it
+    // sweeps and scales, grounding it on the paper without per-frame shadow
+    // passes.
+    const shadow = shadowRef.current;
+    if (shadow) {
+      shadow.visible = visible;
+      shadow.position.set(
+        group.position.x,
+        group.position.y - uprightHeight * nextScale * 0.5 - 0.05,
+        group.position.z,
+      );
+      const actualWidth = baseWidth * (nextScale / baseScale);
+      shadow.scale.set(actualWidth * 1.18, actualWidth * 0.72, 1);
+      const shadowMat = shadowMaterialRef.current;
+      if (shadowMat) {
+        shadowMat.uniforms.uOpacity.value = SHADOW_OPACITY * rig.opacity;
+      }
+    }
   });
 
   return (
-    <group ref={groupRef} position={[0, 0, 0]} scale={[0, 0, 0]} visible={false}>
-      <group rotation={[...BOOK_UPRIGHT_ROTATION]}>
-        <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
+    <>
+      <group ref={groupRef} position={[0, 0, 0]} scale={[0, 0, 0]} visible={false}>
+        <group rotation={[...BOOK_UPRIGHT_ROTATION]}>
+          <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
+        </group>
       </group>
-    </group>
+      <mesh
+        ref={shadowRef}
+        position={[0, -2.1, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        visible={false}
+      >
+        <planeGeometry args={[1, 1]} />
+        <shaderMaterial
+          ref={shadowMaterialRef}
+          vertexShader={SHADOW_VERTEX}
+          fragmentShader={SHADOW_FRAGMENT}
+          transparent
+          depthWrite={false}
+          uniforms={{ uOpacity: { value: 0 } }}
+        />
+      </mesh>
+    </>
   );
 }
 
