@@ -1,7 +1,7 @@
 import { EnquiryProvider } from "@/components/EnquiryContext";
+import SiteLoaderSlot from "@/components/SiteLoaderSlot";
 import Navbar from "@/components/Navbar";
-import Hero3D from "@/components/Hero3D";
-import ScrollStory from "@/components/ScrollStory";
+import TopHalf from "@/components/TopHalf";
 import CourseTabs from "@/components/CourseTabs";
 import FounderCard from "@/components/FounderCard";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -12,10 +12,13 @@ import WhatsappDock from "@/components/WhatsappDock";
 export default function HomePage() {
   return (
     <EnquiryProvider>
+      {/* Reserved slot for a future custom site loader */}
+      <SiteLoaderSlot />
       <Navbar />
       <main className="flex-1">
-        <Hero3D />
-        <ScrollStory />
+        {/* Top half: persistent fixed 3D book canvas + Hero + 2-stage scroll story */}
+        <TopHalf />
+        {/* Lower half (unchanged) */}
         <CourseTabs />
         <FounderCard />
         <FaqAccordion />

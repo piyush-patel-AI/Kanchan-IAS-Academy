@@ -36,31 +36,33 @@ export default function Navbar() {
             className="h-9 w-9 shrink-0 rounded-full object-contain"
             priority
           />
-          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-ink">
+          <span className="hidden whitespace-nowrap text-sm font-semibold tracking-tight text-ink sm:inline">
             Kanchan IAS Academy
           </span>
         </a>
 
-        <Glass
-          optics={GLASS_OPTICS}
-          style={{
-            background: "rgba(250, 246, 240, 0.82)",
-            borderRadius: 999,
-          }}
-          className="liquid-glass-fallback pointer-events-auto absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-7 rounded-full px-6 py-2.5 shadow-[0_12px_36px_-18px_rgba(20,20,19,0.18)] lg:flex"
-        >
-          <nav aria-label="Primary" className="flex items-center gap-7">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-body transition-colors apple-transition hover:text-royal"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </Glass>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
+          <Glass
+            optics={GLASS_OPTICS}
+            style={{
+              background: "rgba(250, 246, 240, 0.82)",
+              borderRadius: 999,
+            }}
+            className="liquid-glass-fallback pointer-events-auto flex items-center gap-7 rounded-full px-6 py-2.5 shadow-[0_12px_36px_-18px_rgba(20,20,19,0.18)]"
+          >
+            <nav aria-label="Primary" className="flex items-center gap-7">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm font-medium text-body transition-colors apple-transition hover:text-royal"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          </Glass>
+        </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
           <button
