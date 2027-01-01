@@ -129,13 +129,6 @@ export default function Hero3D({
           <FallbackBookVisual />
         </div>
       </div>
-
-      <div className="mx-auto mt-auto w-full max-w-5xl px-6 pb-8">
-        <div className="flex items-center justify-between border-t border-black/10 pr-16 pt-4 sm:pr-56 xl:pr-24 2xl:pr-0">
-          <span className="text-sm text-[#57534E]">Gandhidham, Gujarat</span>
-          <span className="text-sm text-[#57534E]">Scroll to explore</span>
-        </div>
-      </div>
     </section>
   );
 }
