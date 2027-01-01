@@ -256,7 +256,7 @@ export default function ScrollStory({
               <div className="w-full md:ml-auto md:max-w-md">
                 <span
                   aria-hidden="true"
-                  className="mb-4 block font-sans text-sm font-medium text-[#1755bf]"
+                  className="mb-3 block font-sans text-sm font-medium tracking-widest text-[#C86D3B] md:text-base"
                 >
                   01
                 </span>
@@ -283,7 +283,7 @@ export default function ScrollStory({
               <div className="w-full md:mr-auto md:max-w-md">
                 <span
                   aria-hidden="true"
-                  className="mb-4 block font-sans text-sm font-medium text-[#1755bf]"
+                  className="mb-3 block font-sans text-sm font-medium tracking-widest text-[#C86D3B] md:text-base"
                 >
                   02
                 </span>
