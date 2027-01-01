@@ -15,6 +15,8 @@ const ParchmentBackground = dynamic(
 /**
  * Top half of the page: one persistent fixed 3D canvas (z-30) shared by the
  * centered Hero and the 2-stage pinned scroll story, with typography on z-10.
+ * The sunlit parchment shader sits behind the entire page (fixed, -z-10) so
+ * there is no seam between the top half and the sections below.
  */
 export default function TopHalf() {
   const rigRef = useRef<BookRig>(createBookRig());
@@ -35,16 +37,14 @@ export default function TopHalf() {
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+      >
+        <ParchmentBackground />
+      </div>
       <BookStage rigRef={rigRef} pointerRef={pointerRef} active={active} />
       <div ref={scopeRef} className="relative">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-clip"
-        >
-          <div className="sticky top-0 h-[100svh] w-full">
-            <ParchmentBackground active={active} />
-          </div>
-        </div>
         <Hero3D rigRef={rigRef} />
         <ScrollStory rigRef={rigRef} />
       </div>
