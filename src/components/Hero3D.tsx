@@ -92,7 +92,7 @@ export default function Hero3D({
     <section
       id="top"
       ref={sectionRef}
-      className="hero-section relative z-20 flex min-h-[100svh] flex-col items-center bg-canvas pt-36 md:pt-44"
+      className="hero-section relative z-20 flex min-h-[100svh] flex-col items-center pt-36 md:pt-44"
     >
       <div className="mx-auto w-full max-w-5xl px-6 text-center">
         <h1
@@ -127,6 +127,13 @@ export default function Hero3D({
 
         <div className="reduced-motion-book mt-14 justify-center">
           <FallbackBookVisual />
+        </div>
+      </div>
+
+      <div className="mx-auto mt-auto w-full max-w-5xl px-6 pb-8">
+        <div className="flex items-center justify-between border-t border-black/10 pr-16 pt-4 sm:pr-56 xl:pr-24 2xl:pr-0">
+          <span className="text-sm text-[#57534E]">Gandhidham, Gujarat</span>
+          <span className="text-sm text-[#57534E]">Scroll to explore</span>
         </div>
       </div>
     </section>

@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import BookStage from "@/components/BookStage";
 import Hero3D from "@/components/Hero3D";
 import ScrollStory from "@/components/ScrollStory";
 import { createBookRig, type BookRig, type PointerTilt } from "@/lib/bookRig";
+
+const ParchmentBackground = dynamic(
+  () => import("@/components/ParchmentBackground"),
+  { ssr: false, loading: () => null },
+);
 
 /**
  * Top half of the page: one persistent fixed 3D canvas (z-30) shared by the
@@ -31,6 +37,14 @@ export default function TopHalf() {
     <>
       <BookStage rigRef={rigRef} pointerRef={pointerRef} active={active} />
       <div ref={scopeRef} className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-clip"
+        >
+          <div className="sticky top-0 h-[100svh] w-full">
+            <ParchmentBackground active={active} />
+          </div>
+        </div>
         <Hero3D rigRef={rigRef} />
         <ScrollStory rigRef={rigRef} />
       </div>

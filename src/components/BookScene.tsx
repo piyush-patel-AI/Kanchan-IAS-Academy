@@ -297,7 +297,7 @@ export default function BookScene({
   return (
     <div className={className}>
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         frameloop={active ? "always" : "never"}
         camera={{ position: [0, 0, CAMERA_Z], fov: 34 }}
         gl={{
