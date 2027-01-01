@@ -114,6 +114,17 @@ h3, h4 {
   top: calc(64% + 8vh);
 }
 
+/* Courses editorial index — dim sibling rows while hovering or focusing one. */
+.course-index:has(.course-row:is(:hover, :focus-within))
+  .course-row:not(:is(:hover, :focus-within)) {
+  opacity: 0.45;
+}
+
+.course-row:hover .course-title,
+.course-row:focus-within .course-title {
+  transform: translateX(0.5rem);
+}
+
 /* Short desktop viewports: tighten the hero's top air so the book resting in
    the lower-middle never collides with the CTA button. */
 @media (min-width: 768px) and (max-height: 860px) {
