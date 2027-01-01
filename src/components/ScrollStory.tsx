@@ -227,12 +227,6 @@ export default function ScrollStory({
       aria-label="Our teaching story"
       className="story-section relative z-10 -mt-[100svh] h-[360vh]"
     >
-      {/* #about lands near the end of Stage 1, once every line is revealed */}
-      <span
-        id="about"
-        aria-hidden="true"
-        className="story-anchor pointer-events-none absolute left-0 h-px w-px"
-      />
       {/* Invisible scroll markers that fire each heading when its stage enters */}
       <span
         ref={trigger1Ref}

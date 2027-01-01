@@ -1,45 +1,142 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
-import { CONTACT } from "@/lib/site";
+import { gsap, useGSAP } from "@/lib/gsap";
+
+// Swap the Founder portrait here (or replace /public/images/founder.webp).
+const FOUNDER_PORTRAIT = {
+  src: "/images/founder.webp",
+  alt: "Kanchan Sariyala, Founder and Lead Educator at Kanchan IAS Academy",
+} as const;
+
+const FOUNDER_PILLARS = [
+  { index: "01", label: "Concept Clarity" },
+  { index: "02", label: "Digital Board Teaching" },
+  { index: "03", label: "Small Offline Batches" },
+] as const;
 
 export default function FounderCard() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const portrait = portraitRef.current;
+      if (!section || !portrait) return;
+
+      const portraitImage = portrait.querySelector<HTMLImageElement>("img");
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          portrait,
+          { clipPath: "inset(12% 0% 12% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1,
+            ease: "expo.out",
+            scrollTrigger: {
+              trigger: portrait,
+              start: "top 82%",
+              toggleActions: "play none none none",
+              once: true,
+            },
+          },
+        );
+
+        if (portraitImage) {
+          gsap.fromTo(
+            portraitImage,
+            { yPercent: -6 },
+            {
+              yPercent: 6,
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
-    <section id="founder" className="py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-          <div className="overflow-hidden rounded-[24px] bg-panel">
+    <div id="about" className="scroll-mt-28">
+      <section
+        ref={sectionRef}
+        id="founder"
+        aria-labelledby="founder-heading"
+        className="scroll-mt-28"
+      >
+        <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-12 px-6 py-28 md:grid-cols-12 md:gap-16 md:py-36">
+          <div
+            ref={portraitRef}
+            className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#E6DDD0] md:col-span-5"
+          >
             <Image
-              src={CONTACT.founderPhoto}
-              alt="Kanchan Sariyala, Founder and Educator at Kanchan IAS Academy"
-              width={420}
-              height={500}
-              className="h-[380px] w-full object-cover object-top sm:h-[460px]"
+              src={FOUNDER_PORTRAIT.src}
+              alt={FOUNDER_PORTRAIT.alt}
+              fill
+              sizes="(min-width: 768px) 40vw, 100vw"
+              className="scale-110 object-cover object-top will-change-transform"
             />
           </div>
 
-          <div>
-            <h2 className="text-4xl md:text-6xl font-normal tracking-[-0.02em] leading-[1.08] text-[#141413]">
-              Learn from Kanchan Sariyala&apos;s 20+ years of teaching
+          <div className="md:col-span-7">
+            <h2 id="founder-heading" className="sr-only">
+              Founder Spotlight — Kanchan Sariyala
             </h2>
-            <p className="mt-4 text-base font-medium text-[#2E2E2C]">
-              Founder and Educator &middot; B.Sc. &middot; B.Ed. &middot; M.A.
-              Sociology &middot; C.TET
+
+            <blockquote className="font-serif text-3xl leading-[1.12] tracking-[-0.02em] text-[#141413] md:text-5xl">
+              “When concepts are clear and study habits are consistent, students
+              stop memorising under pressure and start thinking with confidence.”
+            </blockquote>
+
+            <p className="mt-6 font-sans text-base leading-relaxed text-[#2E2E2C] md:text-lg">
+              Over the past 20+ years in Gandhidham, Kanchan Sariyala has
+              mentored school and competitive exam aspirants through disciplined
+              offline teaching, visual digital board explanations, and personal
+              attention in focused batches.
             </p>
 
-            <p className="mt-7 max-w-[62ch] text-base md:text-lg leading-relaxed text-[#2E2E2C]">
-              Kanchan Sariyala built Kanchan IAS Academy around a simple
-              conviction: when concepts are clear and study habits are
-              consistent, students stop memorising under pressure and start
-              thinking with confidence.
-            </p>
-            <p className="mt-4 max-w-[62ch] text-base md:text-lg leading-relaxed text-[#2E2E2C]">
-              With over 20 years of classroom experience in Gandhidham, she
-              mentors students through disciplined offline teaching, digital
-              board clarity, and individual attention across school boards and
-              competitive exams.
-            </p>
+            <div className="mt-8 border-t border-black/15 pt-6">
+              <p className="font-sans text-xl font-semibold text-[#141413]">
+                Kanchan Sariyala
+              </p>
+              <p className="mt-1 font-sans text-sm text-[#57534E] md:text-base">
+                Founder &amp; Lead Educator · B.Sc. · B.Ed. · M.A. Sociology ·
+                C.TET
+              </p>
+            </div>
+
+            <ul className="mt-8 grid grid-cols-3 gap-4 border-t border-black/10 pt-6">
+              {FOUNDER_PILLARS.map((pillar) => (
+                <li key={pillar.index}>
+                  <span
+                    aria-hidden="true"
+                    className="block font-sans text-xs font-medium tracking-widest text-[#C86D3B] md:text-sm"
+                  >
+                    {pillar.index}
+                  </span>
+                  <span className="mt-2 block font-sans text-sm leading-snug text-[#141413]">
+                    {pillar.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
