@@ -20,7 +20,7 @@ export default function Navbar() {
   const { scrollToEnquiry } = useEnquiry();
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#F4EDE4] via-[#F4EDE4]/95 to-transparent pb-6">
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
         <a
           href="#top"
