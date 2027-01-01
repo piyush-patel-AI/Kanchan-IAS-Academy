@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { COURSE_OPTIONS } from "@/lib/site";
+import { scrollToTarget } from "@/components/SmoothScroll";
 
 interface EnquiryContextValue {
   selectedCourse: string;
@@ -25,6 +26,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
     if (course) setSelectedCourse(course);
     const target = document.getElementById("enquire");
     if (!target) return;
+    if (scrollToTarget(target)) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, []);

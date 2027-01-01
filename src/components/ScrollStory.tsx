@@ -2,7 +2,7 @@
 
 import { Fragment, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import type { BookRig } from "@/lib/bookRig";
+import { HERO_HIDDEN_RIG, type BookRig } from "@/lib/bookRig";
 
 const STAGE_ONE_BODY =
   "Focused offline batches for Classes 6 to 12, digital board classrooms, and a 100% pass record in Gandhidham.";
@@ -63,6 +63,7 @@ export default function ScrollStory({
 
       // ── Desktop: pinned viewport, two-stage sweep ─────────────────────────
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.set(rig, HERO_HIDDEN_RIG);
         gsap.set(stage1, { autoAlpha: 0 });
         gsap.set(stage2, { autoAlpha: 0, y: 24 });
         gsap.set(mask1, { clipPath: "inset(0% 0% 100% 0%)" });
@@ -77,56 +78,62 @@ export default function ScrollStory({
             trigger: section,
             start: "top top",
             end: "bottom bottom",
-            scrub: 1.3,
+            scrub: 0.4,
             invalidateOnRefresh: true,
           },
         });
 
-        // Hero exit (0 → ~0.38): the book sweeps diagonally down-and-left
-        // while the hero copy scrolls away over the pinned story layer.
-        tl.fromTo(
+        // Hero is off-stage at rest. As soon as scrolling starts, the book
+        // launches from below the fold and docks at the vertical center of the
+        // left half, yawing toward the right-side headline.
+        tl.to(
           rig,
           {
-            x: 0,
-            y: 0.4,
-            rotX: -0.03,
-            rotY: 0,
-            rotZ: 0,
-            scale: 1,
-            opacity: 1,
-          },
-          {
-            x: -2.3,
-            y: -0.7,
-            rotY: 0.35,
-            ease: "power2.inOut",
-            duration: 0.38,
+            x: -0.24,
+            y: 0,
+            rotY: 0.28,
+            scale: 1.35,
+            ease: "power3.out",
+            duration: 0.3,
           },
           0,
         )
+          .to(rig, { opacity: 1, ease: "power1.out", duration: 0.08 }, 0)
           // Stage 1 — right-side editorial copy, masked heading + word reveal
-          .to(stage1, { autoAlpha: 1, ease: "power1.out", duration: 0.04 }, 0.4)
-          .to(mask1, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.08 }, 0.4)
-          .to(heading1, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.1 }, 0.4)
-          .to(words1, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.005 }, 0.42)
-          .to(stage1, { autoAlpha: 0, y: -24, ease: "power1.inOut", duration: 0.06 }, 0.64)
-          // Stage 2 — sweep across to the right, left-side editorial copy
-          .to(stage2, { autoAlpha: 1, y: 0, ease: "power2.inOut", duration: 0.06 }, 0.66)
+          .to(stage1, { autoAlpha: 1, ease: "power1.out", duration: 0.04 }, 0.32)
+          .to(mask1, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.09 }, 0.32)
+          .to(heading1, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.12 }, 0.32)
+          .to(words1, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.005 }, 0.36)
+          .to(stage1, { autoAlpha: 0, y: -24, ease: "power1.inOut", duration: 0.06 }, 0.6)
+          // Stage 2 — brisk sweep across to the vertical center of the right
+          // half over the typography, counter-yawing to the left-side copy.
           .to(
             rig,
-            { x: 2.3, y: -0.3, rotY: -0.35, ease: "power2.inOut", duration: 0.24 },
-            0.66,
+            {
+              x: 0.24,
+              y: 0,
+              rotY: -0.28,
+              ease: "power3.inOut",
+              duration: 0.18,
+            },
+            0.62,
           )
-          .to(mask2, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.08 }, 0.7)
-          .to(heading2, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.1 }, 0.7)
-          .to(words2, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.006 }, 0.72)
-          .to(stage2, { autoAlpha: 0, y: -24, ease: "power1.inOut", duration: 0.04 }, 0.94)
-          // Clean exit — glide upward out of frame while fading
-          .to(rig, { y: 6, opacity: 0, ease: "power2.inOut", duration: 0.1 }, 0.9);
+          .to(stage2, { autoAlpha: 1, y: 0, ease: "power1.out", duration: 0.05 }, 0.64)
+          .to(mask2, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.09 }, 0.64)
+          .to(heading2, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.12 }, 0.64)
+          .to(words2, { opacity: 1, ease: "none", duration: 0.09, stagger: 0.005 }, 0.69)
+          .to(stage2, { autoAlpha: 0, y: -24, ease: "power1.inOut", duration: 0.05 }, 0.92)
+          // Clean exit — glide up and scale out before Courses begins.
+          .to(
+            rig,
+            { y: 0.9, scale: 0.85, opacity: 0, ease: "power2.in", duration: 0.1 },
+            0.9,
+          );
       });
 
-      // ── Mobile: book in upper 40svh, copy in lower 50svh ──────────────────
+      // ── Mobile: hidden at rest, then upper 40svh book + lower 50svh copy ──
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.set(rig, HERO_HIDDEN_RIG);
         gsap.set(stage1, { autoAlpha: 0 });
         gsap.set(stage2, { autoAlpha: 0, y: 20 });
         gsap.set(mask1, { clipPath: "inset(0% 0% 100% 0%)" });
@@ -141,52 +148,52 @@ export default function ScrollStory({
             trigger: section,
             start: "top top",
             end: "bottom bottom",
-            scrub: 1.3,
+            scrub: 0.4,
             invalidateOnRefresh: true,
           },
         });
 
-        // Hero exit (0 → ~0.38): book lifts into the upper 40svh while the
-        // hero copy scrolls away over the pinned story layer.
-        tl.fromTo(
+        tl.to(
           rig,
           {
-            x: 0,
-            y: -0.8,
-            rotX: -0.03,
-            rotY: 0,
-            rotZ: 0,
-            scale: 0.9,
-            opacity: 1,
-          },
-          {
-            x: 0,
-            y: 3.85,
-            rotY: 0.15,
-            scale: 0.78,
-            ease: "power2.inOut",
-            duration: 0.38,
+            x: -0.24,
+            y: 0.26,
+            rotY: 0.28,
+            scale: 0.88,
+            ease: "power3.out",
+            duration: 0.3,
           },
           0,
         )
+          .to(rig, { opacity: 1, ease: "power1.out", duration: 0.08 }, 0)
           // Stage 1 — lower 50svh editorial copy
-          .to(stage1, { autoAlpha: 1, ease: "power1.out", duration: 0.04 }, 0.4)
-          .to(mask1, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.08 }, 0.4)
-          .to(heading1, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.1 }, 0.4)
-          .to(words1, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.005 }, 0.42)
-          .to(stage1, { autoAlpha: 0, y: -20, ease: "power1.inOut", duration: 0.06 }, 0.64)
-          // Stage 2 — lower 50svh editorial copy, book shifts slightly left
-          .to(stage2, { autoAlpha: 1, y: 0, ease: "power2.inOut", duration: 0.06 }, 0.66)
+          .to(stage1, { autoAlpha: 1, ease: "power1.out", duration: 0.04 }, 0.32)
+          .to(mask1, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.09 }, 0.32)
+          .to(heading1, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.12 }, 0.32)
+          .to(words1, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.005 }, 0.36)
+          .to(stage1, { autoAlpha: 0, y: -20, ease: "power1.inOut", duration: 0.06 }, 0.6)
+          // Stage 2 — book sweeps across the upper stage, copy stays lower
           .to(
             rig,
-            { x: -0.45, y: 3.85, rotY: -0.3, ease: "power2.inOut", duration: 0.24 },
-            0.66,
+            {
+              x: 0.24,
+              y: 0.26,
+              rotY: -0.28,
+              ease: "power3.inOut",
+              duration: 0.18,
+            },
+            0.62,
           )
-          .to(mask2, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.08 }, 0.7)
-          .to(heading2, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.1 }, 0.7)
-          .to(words2, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.006 }, 0.72)
-          .to(stage2, { autoAlpha: 0, y: -20, ease: "power1.inOut", duration: 0.04 }, 0.94)
-          .to(rig, { y: 6, opacity: 0, ease: "power2.inOut", duration: 0.1 }, 0.9);
+          .to(stage2, { autoAlpha: 1, y: 0, ease: "power1.out", duration: 0.05 }, 0.64)
+          .to(mask2, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.09 }, 0.64)
+          .to(heading2, { scale: 1, x: 0, ease: "power2.inOut", duration: 0.12 }, 0.64)
+          .to(words2, { opacity: 1, ease: "none", duration: 0.09, stagger: 0.005 }, 0.69)
+          .to(stage2, { autoAlpha: 0, y: -20, ease: "power1.inOut", duration: 0.05 }, 0.92)
+          .to(
+            rig,
+            { y: 0.9, scale: 0.75, opacity: 0, ease: "power2.in", duration: 0.1 },
+            0.9,
+          );
       });
 
       if (document.fonts?.ready) {
@@ -204,7 +211,7 @@ export default function ScrollStory({
       aria-label="Our teaching story"
       className="story-section relative z-10 -mt-[100svh] h-[360vh]"
     >
-      {/* #about lands just past the pinned hero exit, where Stage 1 is in view */}
+      {/* #about lands near the end of Stage 1, once every word is revealed */}
       <span
         id="about"
         aria-hidden="true"

@@ -15,16 +15,16 @@ const MODEL_PATH = "/models/BOOK.glb";
 
 /**
  * Camera framing for the single fixed full-viewport canvas.
- * The camera looks horizontally (never at the origin), so at z = 13.1 the
- * visible world height is ~8.0 units with world y = 5.84 at the top edge.
- * Screen mapping: hero rest (y = 0.4) → ~68% from top (lower-middle, clear of
- * the CTA), Stage 1 (y = -0.7) → ~82%, Stage 2 (y = -0.3) → ~77%, and the
- * exit (y = 6) glides above the top edge.
+ * The camera sits on the world y = 0 axis and looks horizontally at the
+ * origin, so world y = 0 is the exact vertical center of the viewport and
+ * `useThree().viewport` exposes the visible world bounds symmetrically
+ * (height ≈ 8.0 units at z = 13.1, fov 34).
  */
-const CAMERA_Y = 1.84;
 const CAMERA_Z = 13.1;
-/** Upright book height in world units (~30% of the viewport height). */
+/** Upright book height in world units (~37.5% of viewport height at scale 1). */
 const BOOK_WORLD_HEIGHT = 3.0;
+/** Scroll poses scale the book up ~35% so the cover feels bold and commanding. */
+const MAX_SCROLL_SCALE = 1.35;
 
 interface BookSceneProps {
   rigRef: React.MutableRefObject<BookRig>;
@@ -87,10 +87,11 @@ function BookModel({
   const groupRef = useRef<THREE.Group>(null);
   const { scene } = useGLTF(MODEL_PATH, true);
   const viewport = useThree((state) => state.viewport);
+  const viewportWidthPx = useThree((state) => state.size.width);
 
   // Clone the graph once and clone its four materials so scroll-driven opacity
   // never mutates the cached GLTF source. Textures stay shared.
-  const { clone, baseScale, center, materials } = useMemo(() => {
+  const { clone, baseScale, baseWidth, center, materials } = useMemo(() => {
     const instance = scene.clone(true);
     const clonedMaterials: THREE.Material[] = [];
 
@@ -109,13 +110,17 @@ function BookModel({
     });
 
     const box = new THREE.Box3().setFromObject(instance);
-    const size = box.getSize(new THREE.Vector3());
+    const boundsSize = box.getSize(new THREE.Vector3());
     const boundsCenter = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const maxDim = Math.max(boundsSize.x, boundsSize.y, boundsSize.z) || 1;
+    const nextBaseScale = BOOK_WORLD_HEIGHT / maxDim;
 
     return {
       clone: instance,
-      baseScale: BOOK_WORLD_HEIGHT / maxDim,
+      baseScale: nextBaseScale,
+      // Upright cover width in world units at scale 1 (x is unchanged by the
+      // upright X-rotation).
+      baseWidth: boundsSize.x * nextBaseScale,
       center: boundsCenter,
       materials: clonedMaterials,
     };
@@ -131,44 +136,50 @@ function BookModel({
     };
   }, [materials]);
 
-  // Keep the upright cover inside very narrow viewports.
-  const viewportFactor = useMemo(
-    () => Math.min(1, viewport.width / 2.8),
-    [viewport.width],
-  );
-
-  const targetPos = useMemo(() => new THREE.Vector3(), []);
-  const targetRot = useMemo(() => new THREE.Euler(), []);
+  // Keep the widest scroll pose inside its half of the viewport on every
+  // aspect ratio (full upper area on mobile, half-column on desktop/tablet).
+  const viewportFactor = useMemo(() => {
+    const widest = baseWidth * MAX_SCROLL_SCALE;
+    if (widest <= 0) return 1;
+    const allowedFraction = viewportWidthPx < 768 ? 0.68 : 0.44;
+    return Math.min(1, (viewport.width * allowedFraction) / widest);
+  }, [baseWidth, viewport.width, viewportWidthPx]);
 
   useFrame((state, delta) => {
     const group = groupRef.current;
     if (!group) return;
     const rig = rigRef.current;
+    const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const idle = reduced ? 0 : 1;
     const tiltX = pointerRef ? pointerRef.current.x : 0;
     const tiltY = pointerRef ? pointerRef.current.y : 0;
 
-    targetPos.set(
-      rig.x,
-      rig.y + Math.sin(t * 0.9) * 0.035 * idle,
-      rig.z,
-    );
-    targetRot.set(
-      rig.rotX - tiltY * 0.06 * idle,
-      rig.rotY + Math.sin(t * 0.45) * 0.03 * idle + tiltX * 0.12 * idle,
-      rig.rotZ + Math.cos(t * 0.55) * 0.01 * idle,
-    );
+    // Timeline targets are viewport-relative (see BookRig) so the book docks
+    // to the same screen composition on every monitor.
+    const targetX = rig.x * viewport.width;
+    const targetY = rig.y * viewport.height + Math.sin(t * 0.9) * 0.03 * idle;
+    const targetZ = rig.z;
+    const targetRotX = rig.rotX - tiltY * 0.06 * idle;
+    const targetRotY =
+      rig.rotY + Math.sin(t * 0.45) * 0.025 * idle + tiltX * 0.12 * idle;
+    const targetRotZ = rig.rotZ + Math.cos(t * 0.55) * 0.008 * idle;
 
-    const damp = 1 - Math.exp(-8 * Math.min(delta, 0.05));
-    group.position.lerp(targetPos, damp);
-    group.rotation.x += (targetRot.x - group.rotation.x) * damp;
-    group.rotation.y += (targetRot.y - group.rotation.y) * damp;
-    group.rotation.z += (targetRot.z - group.rotation.z) * damp;
+    // Frame-rate-independent exponential damping (THREE.MathUtils.damp):
+    // crisp launch from the timeline, weighted non-robotic settle.
+    const POS_LAMBDA = 11;
+    const ROT_LAMBDA = 11;
+    const SCALE_LAMBDA = 10;
+    group.position.x = THREE.MathUtils.damp(group.position.x, targetX, POS_LAMBDA, dt);
+    group.position.y = THREE.MathUtils.damp(group.position.y, targetY, POS_LAMBDA, dt);
+    group.position.z = THREE.MathUtils.damp(group.position.z, targetZ, POS_LAMBDA, dt);
+    group.rotation.x = THREE.MathUtils.damp(group.rotation.x, targetRotX, ROT_LAMBDA, dt);
+    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, targetRotY, ROT_LAMBDA, dt);
+    group.rotation.z = THREE.MathUtils.damp(group.rotation.z, targetRotZ, ROT_LAMBDA, dt);
 
     const targetScale = rig.scale * baseScale * viewportFactor;
-    const nextScale = group.scale.x + (targetScale - group.scale.x) * damp;
+    const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, SCALE_LAMBDA, dt);
     group.scale.setScalar(nextScale);
 
     const visible = rig.opacity > 0.004;
@@ -182,7 +193,7 @@ function BookModel({
   });
 
   return (
-    <group ref={groupRef}>
+    <group ref={groupRef} position={[0, 0, 0]} scale={[0, 0, 0]} visible={false}>
       <group rotation={[...BOOK_UPRIGHT_ROTATION]}>
         <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
       </group>
@@ -191,15 +202,14 @@ function BookModel({
 }
 
 /**
- * Pins the camera to a horizontal view. R3F points a freshly created camera
- * at the world origin by default, which would tilt the framing and push the
- * hero book up into the headline/subheadline.
+ * Pins the camera to a horizontal view along the world y = 0 axis, keeping
+ * world y = 0 at the exact vertical center of the viewport.
  */
 function CameraAim() {
   const camera = useThree((state) => state.camera);
   useLayoutEffect(() => {
-    camera.position.set(0, CAMERA_Y, CAMERA_Z);
-    camera.lookAt(0, CAMERA_Y, 0);
+    camera.position.set(0, 0, CAMERA_Z);
+    camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, [camera]);
   return null;
@@ -223,7 +233,7 @@ export default function BookScene({
       <Canvas
         dpr={[1, 1.75]}
         frameloop={active ? "always" : "never"}
-        camera={{ position: [0, CAMERA_Y, CAMERA_Z], fov: 34 }}
+        camera={{ position: [0, 0, CAMERA_Z], fov: 34 }}
         gl={{
           antialias: true,
           alpha: true,

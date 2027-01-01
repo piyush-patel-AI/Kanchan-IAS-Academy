@@ -10,7 +10,12 @@ import { useRef, type MutableRefObject } from "react";
  */
 export const BOOK_UPRIGHT_ROTATION = [Math.PI / 2, 0, 0] as const;
 
-/** Mutable, render-free transform state shared between GSAP and the R3F render loop. */
+/**
+ * Mutable, render-free transform state shared between GSAP and the R3F render
+ * loop. `x` and `y` are fractions of the live R3F viewport width/height so the
+ * scroll choreography is resolution-independent and scales across monitors.
+ * `z` stays in world units.
+ */
 export interface BookRig {
   x: number;
   y: number;
@@ -27,17 +32,22 @@ export interface PointerTilt {
   y: number;
 }
 
-/** Defaults are the resting Hero pose: x 0, y 0.4 (lower-middle of viewport). */
-export const createBookRig = (): BookRig => ({
+/**
+ * Off-stage Hero pose: scale 0 and pushed below the bottom fold
+ * (y = -viewport.height * 0.7) so the Hero headline stands completely clean.
+ */
+export const HERO_HIDDEN_RIG: BookRig = {
   x: 0,
-  y: 0.4,
+  y: -0.7,
   z: 0,
   rotX: -0.03,
   rotY: 0,
   rotZ: 0,
-  scale: 1,
-  opacity: 1,
-});
+  scale: 0,
+  opacity: 0,
+};
+
+export const createBookRig = (): BookRig => ({ ...HERO_HIDDEN_RIG });
 
 export const useBookRig = (): MutableRefObject<BookRig> =>
   useRef<BookRig>(createBookRig());

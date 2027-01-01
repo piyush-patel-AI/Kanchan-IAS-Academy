@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import type { BookRig } from "@/lib/bookRig";
+import { HERO_HIDDEN_RIG, type BookRig } from "@/lib/bookRig";
 import { useEnquiry } from "@/components/EnquiryContext";
 import FallbackBookVisual from "@/components/FallbackBookVisual";
 
@@ -55,35 +55,11 @@ export default function Hero3D({
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) return;
 
-      // Hold the resting book pose while the visitor is still in the Hero.
-      const inHero = () => window.scrollY < window.innerHeight * 0.6;
-      const mm = gsap.matchMedia();
-      mm.add("(max-width: 767px)", () => {
-        if (inHero()) {
-          Object.assign(rigRef.current, {
-            x: 0,
-            y: -0.8,
-            rotX: -0.03,
-            rotY: 0,
-            rotZ: 0,
-            scale: 0.9,
-            opacity: 1,
-          });
-        }
-      });
-      mm.add("(min-width: 768px)", () => {
-        if (inHero()) {
-          Object.assign(rigRef.current, {
-            x: 0,
-            y: 0.4,
-            rotX: -0.03,
-            rotY: 0,
-            rotZ: 0,
-            scale: 1,
-            opacity: 1,
-          });
-        }
-      });
+      // Keep the book off-stage while the visitor is still at the top of the
+      // Hero; the scroll timeline takes over the moment scrolling begins.
+      if (window.scrollY < 2) {
+        Object.assign(rigRef.current, HERO_HIDDEN_RIG);
+      }
 
       const ctx = gsap.context(() => {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -106,7 +82,6 @@ export default function Hero3D({
       }, sectionRef);
 
       return () => {
-        mm.revert();
         ctx.revert();
       };
     },
