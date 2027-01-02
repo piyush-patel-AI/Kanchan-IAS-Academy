@@ -105,11 +105,16 @@ function BookModel({
   rigRef: React.MutableRefObject<BookRig>;
   pointerRef?: React.MutableRefObject<PointerTilt>;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
+  const bookRef = useRef<THREE.Group>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
   const shadowMaterialRef = useRef<THREE.ShaderMaterial>(null);
   const { scene } = useGLTF(MODEL_PATH, true);
   const viewport = useThree((state) => state.viewport);
+  const [reducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   // Clone the graph once and clone its four materials so scroll-driven opacity
   // never mutates the cached GLTF source. Textures stay shared.
@@ -175,13 +180,12 @@ function BookModel({
   }, [baseWidth, viewport.width]);
 
   useFrame((state, delta) => {
-    const group = groupRef.current;
+    const group = bookRef.current;
     if (!group) return;
     const rig = rigRef.current;
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const idle = reduced ? 0 : 1;
+    const idle = reducedMotion ? 0 : 1;
     const tiltX = pointerRef ? pointerRef.current.x : 0;
     const tiltY = pointerRef ? pointerRef.current.y : 0;
 
@@ -211,19 +215,27 @@ function BookModel({
     const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, SCALE_LAMBDA, dt);
     group.scale.setScalar(nextScale);
 
-    const visible = rig.opacity > 0.004;
-    group.visible = visible;
-    if (visible) {
-      const cloned = materialsRef.current;
-      for (let i = 0; i < cloned.length; i++) {
-        cloned[i].opacity = rig.opacity;
-      }
+    // Cull the heavy mesh completely once the book has exited upward past
+    // Stage 2 (or while it is still off-stage at rest) so Three.js skips
+    // drawing its triangles while the visitor reads Courses, Founder, FAQ,
+    // and CTA.
+    const visible = rig.opacity > 0.004 && rig.scale > 0.001;
+    const shadow = shadowRef.current;
+    if (!visible) {
+      if (bookRef.current) bookRef.current.visible = false;
+      if (shadow) shadow.visible = false;
+      return;
+    }
+    if (bookRef.current) bookRef.current.visible = true;
+
+    const cloned = materialsRef.current;
+    for (let i = 0; i < cloned.length; i++) {
+      cloned[i].opacity = rig.opacity;
     }
 
     // Keep a soft diffused contact shadow pressed beneath the book as it
     // sweeps and scales, grounding it on the paper without per-frame shadow
     // passes.
-    const shadow = shadowRef.current;
     if (shadow) {
       shadow.visible = visible;
       shadow.position.set(
@@ -242,7 +254,7 @@ function BookModel({
 
   return (
     <>
-      <group ref={groupRef} position={[0, 0, 0]} scale={[0, 0, 0]} visible={false}>
+      <group ref={bookRef} position={[0, 0, 0]} scale={[0, 0, 0]} visible={false}>
         <group rotation={[...BOOK_UPRIGHT_ROTATION]}>
           <primitive object={clone} position={[-center.x, -center.y, -center.z]} />
         </group>

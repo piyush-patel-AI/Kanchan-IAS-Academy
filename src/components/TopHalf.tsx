@@ -42,6 +42,8 @@ export default function TopHalf() {
         className="pointer-events-none fixed inset-0 -z-10"
       >
         <ParchmentBackground />
+        {/* Crisp native-resolution paper fibers, static CSS SVG noise. */}
+        <div className="paper-grain pointer-events-none fixed inset-0" />
       </div>
       <BookStage rigRef={rigRef} pointerRef={pointerRef} active={active} />
       <div ref={scopeRef} className="relative">
