@@ -139,7 +139,7 @@ export default function FounderCard() {
               alt={FOUNDER_PORTRAIT.alt}
               fill
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="scale-110 object-cover object-top"
+              className="scale-110 object-cover object-top will-change-transform"
             />
           </div>
 

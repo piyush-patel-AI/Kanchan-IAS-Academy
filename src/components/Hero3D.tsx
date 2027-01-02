@@ -28,7 +28,7 @@ function CharWords({
             {Array.from(word).map((char, charIndex) => (
               <span
                 key={`${char}-${charIndex}`}
-                className={`${charClass} inline-block`}
+                className={`${charClass} inline-block will-change-transform`}
               >
                 {char}
               </span>
