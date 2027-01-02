@@ -20,56 +20,20 @@ const PARCHMENT_VERTEX = /* glsl */ `
 const PARCHMENT_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uAspect;
-  uniform float uGrain;
   uniform vec3 uPaper;
   uniform vec3 uSunlit;
   varying vec2 vUv;
 
-  float hash12(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float valueNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
-      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  float fbm(vec2 p) {
-    float value = 0.0;
-    float amplitude = 0.55;
-    mat2 rotate = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
-      value += amplitude * valueNoise(p);
-      p = rotate * p * 2.02 + 11.7;
-      amplitude *= 0.5;
-    }
-    return value;
-  }
-
   void main() {
     vec2 uv = vec2(vUv.x * uAspect, vUv.y);
-    float flow = uTime * 0.06;
+    float flow = uTime * 0.05;
 
-    // Low-frequency amber light drifting slowly across the paper.
-    float field = fbm(uv * vec2(2.1, 1.75) + vec2(flow, flow * 0.68));
-    float sunlit = smoothstep(0.3, 0.8, field);
+    // Ultra-light two-wave daylight drift between paper and sunlit amber.
+    float waveA = 0.5 + 0.5 * sin(uv.x * 2.1 + uv.y * 1.35 + flow);
+    float waveB = 0.5 + 0.5 * cos(uv.x * 1.15 - uv.y * 1.8 + flow * 0.8);
+    float sunlit = smoothstep(0.25, 0.85, waveA * 0.55 + waveB * 0.45);
 
-    vec3 color = mix(uPaper, uSunlit, sunlit * 0.9);
-
-    // Fine tactile stationery grain, anchored to the paper surface.
-    float fine = (hash12(gl_FragCoord.xy) - 0.5) * 2.0;
-    float fiber = (valueNoise(gl_FragCoord.xy * 0.55) - 0.5) * 2.0;
-    color += (fine * 0.72 + fiber * 0.28) * uGrain;
-
-    gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    gl_FragColor = vec4(mix(uPaper, uSunlit, sunlit * 0.9), 1.0);
   }
 `;
 
@@ -81,7 +45,6 @@ function ParchmentPlane({ active, reduced }: { active: boolean; reduced: boolean
     () => ({
       uTime: { value: 0 },
       uAspect: { value: 1 },
-      uGrain: { value: 0.025 },
       uPaper: { value: new THREE.Vector3(244 / 255, 237 / 255, 228 / 255) },
       uSunlit: { value: new THREE.Vector3(246 / 255, 226 / 255, 204 / 255) },
     }),
