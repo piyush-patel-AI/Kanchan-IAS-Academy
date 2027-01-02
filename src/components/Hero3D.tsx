@@ -106,7 +106,7 @@ export default function Hero3D({
 
         <p
           aria-label={SUBHEADLINE}
-          className="mx-auto mt-4 max-w-xl text-lg md:text-xl leading-relaxed text-[#2E2E2C] md:mt-5"
+          className="mx-auto mt-4 max-w-xl text-lg tracking-normal md:text-xl leading-relaxed text-[#2E2E2C] md:mt-5"
         >
           <span aria-hidden="true">
             <CharWords text={SUBHEADLINE} charClass="hero-sub-char" />

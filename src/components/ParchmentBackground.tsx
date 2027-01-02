@@ -142,6 +142,7 @@ function ParchmentPlane({
 }) {
   const { size, invalidate } = useThree();
   const textureRef = useRef(texture);
+  const driftRef = useRef({ x: 0, y: 0 });
 
   const aspect = size.width / Math.max(size.height, 1);
 
@@ -159,12 +160,17 @@ function ParchmentPlane({
     if (reduced) invalidate();
   }, [aspect, invalidate, reduced]);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (reduced) return;
-    // UV-only drift: no shader noise, no texture re-upload.
+    // UV-only drift: no shader noise, no texture re-upload. Base drift glides
+    // steadily while a slow sine sway makes the sunlit patches breathe.
     const map = textureRef.current;
-    map.offset.x += delta * 0.008;
-    map.offset.y += delta * 0.005;
+    const drift = driftRef.current;
+    drift.x += delta * 0.024;
+    drift.y += delta * 0.016;
+    const sway = Math.sin(clock.elapsedTime * 0.35) * 0.015;
+    map.offset.x = drift.x + sway;
+    map.offset.y = drift.y + sway * 0.6;
   });
 
   return (
