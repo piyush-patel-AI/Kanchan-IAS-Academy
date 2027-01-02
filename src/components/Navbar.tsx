@@ -11,7 +11,7 @@ const GLASS_OPTICS = {
   frost: 14,
   dispersion: 0.12,
   brightness: 0.05,
-  specular: 0.35,
+  specular: 0.55,
   strength: 0.18,
 };
 
@@ -44,11 +44,8 @@ export default function Navbar() {
         <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
           <Glass
             optics={GLASS_OPTICS}
-            style={{
-              background: "rgba(250, 246, 240, 0.82)",
-              borderRadius: 999,
-            }}
-            className="liquid-glass-fallback pointer-events-auto flex items-center gap-7 rounded-full px-6 py-2.5 shadow-[0_12px_36px_-18px_rgba(20,20,19,0.18)]"
+            style={{ borderRadius: 999 }}
+            className="liquid-glass-fallback pointer-events-auto flex items-center gap-7 rounded-full border border-white/75 bg-[#FAF6F0]/55 px-6 py-2.5 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_8px_28px_rgba(20,20,19,0.07)]"
           >
             <nav aria-label="Primary" className="flex items-center gap-7">
               {NAV_LINKS.map((link) => (

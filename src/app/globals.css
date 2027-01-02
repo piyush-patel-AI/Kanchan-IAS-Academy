@@ -96,15 +96,24 @@ h3, h4 {
 
 /* Clean backdrop-filter fallback for @samasante/liquid-glass floating overlays only. */
 .liquid-glass-fallback {
-  background: rgba(250, 246, 240, 0.82);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  background: rgba(250, 246, 240, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass-fallback {
     background: rgba(244, 237, 228, 0.98) !important;
   }
+}
+
+/* Royal Blue CTA panel: white ink heading and visible focus rings. */
+.cta-panel h2 {
+  color: #fff;
+}
+.cta-panel :focus-visible {
+  outline-color: #F4EDE4;
+  outline-offset: 2px;
 }
 
 /* #about target: lands near the end of Stage 1's reveal (scroll progress

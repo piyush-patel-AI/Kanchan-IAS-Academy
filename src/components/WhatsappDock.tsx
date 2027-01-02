@@ -12,11 +12,11 @@ export default function WhatsappDock() {
           frost: 12,
           dispersion: 0.1,
           brightness: 0.04,
-          specular: 0.3,
+          specular: 0.5,
           strength: 0.16,
         }}
-        style={{ background: "rgba(250, 246, 240, 0.85)", borderRadius: 999 }}
-        className="liquid-glass-fallback"
+        style={{ borderRadius: 999 }}
+        className="liquid-glass-fallback rounded-full border border-white/75 bg-[#FAF6F0]/55 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_8px_28px_rgba(20,20,19,0.07)]"
       >
         <a
           href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
